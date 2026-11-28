@@ -7,18 +7,23 @@
 png-squeeze is a lossless PNG recompressor for screenshots. It decodes
 each 1280×720 RGBA screenshot and writes the same pixels back as the
 smallest PNG it can build from a fixed, deterministic search: colour-type
-reduction (a palette when the image holds at most 256 colours, grey or
+reduction (a palette when the image holds at most 256 colours — its
+entries ordered by count, by luminance, or by first occurrence — grey or
 grey+alpha for grey images, RGB for opaque images, a tRNS colour key in
 place of an alpha channel when one fully transparent value allows it), a
-per-form filter search (the five PNG filters plus minimum-signed-sum and
-fewest-distinct-pairs per-row heuristics, each candidate weighed by a real
-zlib run), and a final deflate at level 9 under several zlib strategies.
+per-form filter search (fixed filters plus minimum-signed-sum,
+fewest-distinct-pairs and brute-force per-row heuristics, each candidate
+weighed by a real zlib run), a final deflate at level 9, and a built-in
+optimal-parse deflate: hash-chain match finding, a lazy first parse, then
+shortest-path re-parses priced by the exact bit costs of the current
+Huffman code, emitted as dynamic- or fixed-Huffman blocks and kept only
+when the stream inflates back to exactly the same bytes and is smallest.
 Node's standard library only — no dependencies, no clock reads, so two
 runs over the same set write byte-identical output.
 
-On the kit's practice set it scores 702,481 of 1,000,000 with the kit's
+On the kit's practice set it scores 721,832 of 1,000,000 with the kit's
 own scorer (the house fixed-paeth baseline scores 420,399), answering all
-8 instances exactly in about 15 seconds of the 60-second budget.
+8 instances exactly in about 38 seconds of the 60-second budget.
 
 ## Run it
 
